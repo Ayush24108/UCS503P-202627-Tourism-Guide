@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourism Guide Planner | Explore History & Connect with Local Guides</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            900: '#7c2d12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-serif-title { font-family: 'Playfair Display', serif; }
+        .glass { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); }
+        .hero-pattern {
+            background-color: #0f172a;
+            background-image: radial-gradient(rgba(249, 115, 22, 0.18) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Announcement Banner -->
+    <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white text-xs md:text-sm py-2 px-4 text-center font-medium shadow-sm flex items-center justify-center gap-2">
+        <span id="banner-text">✨ Welcome to <strong>Tourism Guide Planner</strong> — Seamless heritage exploration & local guide booking.</span>
+        <button onclick="openDemoLoginModal()" class="underline font-bold hover:text-amber-100 transition ml-2">1-Click Quick Login</button>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand -->
+            <a href="#" onclick="handleBrandClick(event)" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition transform">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-slate-900 to-orange-700 bg-clip-text text-transparent block tracking-tight">Tourism Guide</span>
+                    <span class="text-[11px] font-semibold text-orange-600 uppercase tracking-widest block -mt-1">Heritage Planner</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                <!-- Tourist / Guest Links (Default) -->
+                <div id="tourist-nav-group" class="flex items-center gap-1 lg:gap-2">
+                    <button onclick="switchTab('places')" id="nav-places" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-orange-600 bg-orange-50 transition flex items-center gap-2">
+                        <i data-lucide="landmark" class="w-4 h-4"></i> Explore Places
+                    </button>
+                    <button onclick="switchTab('guides')" id="nav-guides" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4"></i> Local Guides
+                    </button>
+                    <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="bot" class="w-4 h-4 text-orange-500"></i> AI Assistant
+                    </button>
+                    <button onclick="switchTab('stories')" id="nav-stories" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4"></i> Travel Stories
+                    </button>
+                    <button onclick="switchTab('bookings')" id="nav-bookings" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i> My Bookings
+                    </button>
+                </div>
+
+                <!-- Guide Links (Only shown when role === 'guide') -->
+                <div id="guide-nav-group" class="hidden flex items-center gap-1 lg:gap-2">
+                    <button onclick="switchTab('guide-requests')" id="nav-guide-requests" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-orange-600 bg-orange-50 transition flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i> Tour Requests 
+                        <span id="nav-pending-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-600 text-white hidden">0</span>
+                    </button>
+                    <button onclick="switchTab('guide-reviews')" id="nav-guide-reviews" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-500"></i> Tourist Reviews
+                    </button>
+                    <button onclick="switchTab('guide-profile')" id="nav-guide-profile" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4"></i> Guide Profile
+                    </button>
+                </div>
+            </nav>
+
+            <!-- User Auth Profile Actions -->
+            <div class="flex items-center gap-3">
+                <div id="auth-logged-out" class="flex items-center gap-2">
+                    <button onclick="openLoginModal()" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-orange-600 transition">Sign In</button>
+                    <button onclick="openSignupModal()" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-lg shadow-sm hover:shadow transition">Register</button>
+                </div>
+                <div id="auth-logged-in" class="hidden flex items-center gap-3">
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                        <img id="user-avatar" src="" alt="Avatar" class="w-9 h-9 rounded-full object-cover ring-2 ring-orange-500/30">
+                        <div class="hidden sm:block text-left">
+                            <span id="user-name" class="text-xs font-bold text-slate-900 block leading-tight">Sarah Jenkins</span>
+                            <span id="user-role" class="text-[10px] font-bold text-orange-600 uppercase tracking-wider block">Tourist</span>
+                        </div>
+                    </div>
+                    <button onclick="logout()" title="Logout" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Tabs -->
+    <main class="flex-grow">
+
+        <!-- ==================== TOURIST TAB 1: PLACES EXPLORER ==================== -->
+        <section id="tab-places" class="tab-pane">
+            <!-- Hero Banner -->
+            <div class="relative hero-pattern text-white py-16 px-4 sm:px-6 lg:px-8 overflow-hidden shadow-inner">
+                <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-orange-950/40 pointer-events-none"></div>
+                <div class="relative max-w-7xl mx-auto">
+                    <div class="max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-semibold mb-4 backdrop-blur">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Curated for International Tourists
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif-title leading-tight tracking-tight mb-4 text-white">
+                            Explore History. <br class="hidden sm:inline">
+                            <span class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">Connect with Local Guides.</span>
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg mb-8 leading-relaxed font-normal">
+                            Discover India's monumental heritage with deep historical accounts, audio narratives, verified multilingual local guides, and AI assistance.
+                        </p>
+
+                        <!-- Search and City Filter Bar -->
+                        <div class="glass p-2.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2 border border-white/20">
+                            <div class="relative flex-grow">
+                                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5"></i>
+                                <input type="text" id="place-search-input" oninput="handlePlaceSearch()" placeholder="Search Taj Mahal, Amer Fort, Delhi, palaces, architecture..." class="w-full pl-11 pr-4 py-3 bg-white text-slate-900 rounded-xl text-sm border-0 focus:ring-2 focus:ring-orange-500 shadow-inner">
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="place-category-select" onchange="handlePlaceFilter()" class="bg-white text-slate-800 text-sm font-medium py-3 px-3.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500">
+                                    <option value="all">All Categories</option>
+                                    <option value="monument">Monuments</option>
+                                    <option value="fort">Forts</option>
+                                    <option value="palace">Palaces</option>
+                                    <option value="archaeological-site">Observatories & Sites</option>
+                                </select>
+                                <button onclick="handlePlaceSearch()" class="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-xl shadow-md transition flex items-center gap-2 justify-center">
+                                    <span>Find</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick City Filter Chips -->
+                        <div class="flex flex-wrap items-center gap-2 mt-5 text-xs">
+                            <span class="text-slate-400 font-medium mr-1">Popular Cities:</span>
+                            <button onclick="setCityFilter('all')" class="city-chip px-3 py-1 rounded-full bg-white/20 text-white hover:bg-white/30 transition font-medium active">All</button>
+                            <button onclick="setCityFilter('Delhi')" class="city-chip px-3 py-1 rounded-full bg-white/10 text-slate-300 hover:bg-white/20 transition font-medium">Delhi</button>
+                            <button onclick="setCityFilter('Jaipur')" class="city-chip px-3 py-1 rounded-full bg-white/10 text-slate-300 hover:bg-white/20 transition font-medium">Jaipur</button>
+                            <button onclick="setCityFilter('Agra')" class="city-chip px-3 py-1 rounded-full bg-white/10 text-slate-300 hover:bg-white/20 transition font-medium">Agra</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Places Grid Section -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 tracking-tight font-serif-title">Historical Destinations</h2>
+                        <p class="text-slate-500 text-sm mt-1">Explore iconic architecture, comprehensive historical books, and verified guide availability.</p>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto">
+                        Showing <span id="place-count" class="text-orange-600 font-bold">0</span> Monuments
+                    </div>
+                </div>
+
+                <div id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic place cards render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TOURIST TAB 2: LOCAL GUIDES ==================== -->
+        <section id="tab-guides" class="tab-pane hidden">
+            <div class="bg-gradient-to-b from-orange-50/50 to-transparent py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto">
+                    <div class="max-w-2xl">
+                        <span class="text-xs font-bold text-orange-600 tracking-widest uppercase">Verified Local Experts</span>
+                        <h2 class="text-3xl font-bold font-serif-title text-slate-900 mt-1">Hire a Local Tour Guide</h2>
+                        <p class="text-slate-600 text-sm mt-2">Connect with licensed, multilingual guides specialized in Indian architecture, court history, and hassle-free monument visits.</p>
+                    </div>
+
+                    <!-- Guide Filters -->
+                    <div class="mt-6 flex flex-wrap gap-3 items-center">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Filter by Spoken Language:</div>
+                        <button onclick="filterGuidesByLanguage('all')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-600 text-white transition shadow-sm">All</button>
+                        <button onclick="filterGuidesByLanguage('English')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">English</button>
+                        <button onclick="filterGuidesByLanguage('French')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">French</button>
+                        <button onclick="filterGuidesByLanguage('German')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">German</button>
+                        <button onclick="filterGuidesByLanguage('Spanish')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Spanish</button>
+                        <button onclick="filterGuidesByLanguage('Japanese')" class="guide-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Japanese</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div id="guides-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic guide cards render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TOURIST TAB 3: AI ASSISTANT ==================== -->
+        <section id="tab-chat" class="tab-pane hidden">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col h-[75vh]">
+                    <div class="bg-gradient-to-r from-slate-900 to-orange-950 p-4 text-white flex items-center justify-between border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-md">
+                                <i data-lucide="bot" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                                    AI Historical Guide
+                                    <span class="text-[10px] font-semibold bg-orange-500/30 text-orange-300 px-2 py-0.5 rounded-full border border-orange-400/30">Grounded Engine</span>
+                                </h3>
+                                <p class="text-xs text-slate-300">Ask monument facts, plan custom day-by-day itineraries, or calculate travel times</p>
+                            </div>
+                        </div>
+                        <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition">
+                            Clear Chat
+                        </button>
+                    </div>
+
+                    <div class="bg-orange-50/70 p-3 border-b border-orange-100 flex items-center gap-2 overflow-x-auto text-xs whitespace-nowrap">
+                        <span class="font-bold text-orange-900 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Try:</span>
+                        <button onclick="sendPresetPrompt('Who built the Taj Mahal and why?')" class="px-3 py-1 bg-white hover:bg-orange-100 text-slate-700 font-medium rounded-full border border-orange-200 transition">Taj Mahal History</button>
+                        <button onclick="sendPresetPrompt('Plan a 2-day trip in Jaipur')" class="px-3 py-1 bg-white hover:bg-orange-100 text-slate-700 font-medium rounded-full border border-orange-200 transition">2-Day Jaipur Itinerary</button>
+                        <button onclick="sendPresetPrompt('How far is Red Fort to Qutub Minar?')" class="px-3 py-1 bg-white hover:bg-orange-100 text-slate-700 font-medium rounded-full border border-orange-200 transition">Travel Time: Red Fort → Qutub Minar</button>
+                        <button onclick="sendPresetPrompt('Tell me an interesting fact about Amer Fort')" class="px-3 py-1 bg-white hover:bg-orange-100 text-slate-700 font-medium rounded-full border border-orange-200 transition">Amer Fort Secrets</button>
+                    </div>
+
+                    <div id="chat-messages" class="flex-grow p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50">
+                        <!-- Messages render here -->
+                    </div>
+
+                    <div class="p-4 bg-white border-t border-slate-200">
+                        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                            <input type="text" id="chat-input" placeholder="Ask a historical question, plan a trip, or check travel distances..." class="flex-grow px-4 py-3 bg-slate-100 focus:bg-white text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition">
+                            <button type="submit" id="chat-submit-btn" class="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-xl shadow-md transition flex items-center gap-2">
+                                <span>Send</span>
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TOURIST TAB 4: TRAVEL STORIES ==================== -->
+        <section id="tab-stories" class="tab-pane hidden">
+            <div class="bg-white border-b border-slate-200 py-10 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-orange-600 tracking-widest uppercase">Community & Experience Layer</span>
+                        <h2 class="text-3xl font-bold font-serif-title text-slate-900 mt-1">Traveler Photos & Stories</h2>
+                        <p class="text-slate-600 text-sm mt-1">Browse photos and advice shared by foreign travelers exploring India's monumental heritage.</p>
+                    </div>
+                    <button onclick="openShareStoryModal()" class="self-start sm:self-auto px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow transition flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Share Your Experience</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div id="stories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic travel stories render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TOURIST TAB 5: MY BOOKINGS & REVIEWS ==================== -->
+        <section id="tab-bookings" class="tab-pane hidden">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <span class="text-xs font-bold text-orange-600 tracking-widest uppercase">Tourist Dashboard</span>
+                        <h2 class="text-3xl font-bold font-serif-title text-slate-900 mt-1">My Guided Tours & Bookings</h2>
+                        <p class="text-slate-600 text-sm mt-1">Manage tour requests with local guides, track status, and submit post-tour guide reviews.</p>
+                    </div>
+                    <button onclick="loadBookings()" class="p-2 text-slate-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition" title="Refresh">
+                        <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="bookings-list" class="space-y-4">
+                    <!-- Dynamic tourist bookings render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GUIDE TAB 1: TOUR REQUESTS & BOOKINGS ==================== -->
+        <section id="tab-guide-requests" class="tab-pane hidden">
+            <div class="bg-gradient-to-r from-slate-900 to-orange-950 text-white py-10 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Guide Portal
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl font-bold font-serif-title" id="guide-welcome-title">Guide Dashboard</h1>
+                        <p class="text-slate-300 text-sm mt-1">Manage incoming tour requests from tourists, accept tours, and track tour statuses.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="loadGuideRequests()" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="rotate-cw" class="w-4 h-4"></i> Refresh Requests
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guide Stats Overview -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Pending Requests</span>
+                        <span id="stat-pending" class="text-2xl font-bold text-orange-600 mt-1 block">0</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Confirmed Tours</span>
+                        <span id="stat-confirmed" class="text-2xl font-bold text-emerald-600 mt-1 block">0</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Completed Tours</span>
+                        <span id="stat-completed" class="text-2xl font-bold text-blue-600 mt-1 block">0</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Guide Rating</span>
+                        <div class="flex items-center gap-1 text-2xl font-bold text-amber-500 mt-1">
+                            <span id="stat-rating">4.9</span> <i data-lucide="star" class="w-5 h-5 fill-amber-500 inline"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Requests List -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold font-serif-title text-slate-900">Incoming Tourist Requests</h3>
+                    <div class="flex gap-2 text-xs">
+                        <button onclick="filterGuideRequests('all')" class="guide-filter-btn px-3 py-1.5 rounded-lg bg-orange-600 text-white font-semibold">All</button>
+                        <button onclick="filterGuideRequests('pending')" class="guide-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Pending Only</button>
+                        <button onclick="filterGuideRequests('accepted')" class="guide-filter-btn px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Confirmed</button>
+                    </div>
+                </div>
+
+                <div id="guide-requests-list" class="space-y-4">
+                    <!-- Dynamic guide requests render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GUIDE TAB 2: MY REVIEWS ==================== -->
+        <section id="tab-guide-reviews" class="tab-pane hidden">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <span class="text-xs font-bold text-orange-600 tracking-widest uppercase">Reputation & Feedback</span>
+                        <h2 class="text-3xl font-bold font-serif-title text-slate-900 mt-1">Tourist Reviews & Ratings</h2>
+                        <p class="text-slate-600 text-sm mt-1">Read feedback, reviews, and star ratings submitted by foreign tourists you guided.</p>
+                    </div>
+                    <button onclick="loadGuideReviews()" class="p-2 text-slate-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition" title="Refresh">
+                        <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Rating summary banner -->
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-6 rounded-3xl border border-orange-200 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center font-bold shadow-md">
+                            <span id="reviews-avg-rating" class="text-2xl leading-none">5.0</span>
+                            <span class="text-[9px] uppercase tracking-wider font-semibold">Stars</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1 text-amber-500 mb-1" id="reviews-stars-visual">
+                                <!-- Stars -->
+                            </div>
+                            <p class="text-xs text-slate-600">Based on <strong id="reviews-total-count" class="text-slate-900">0</strong> verified tourist reviews</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-slate-500 italic">"High ratings improve your ranking across the platform!"</span>
+                </div>
+
+                <div id="guide-reviews-list" class="space-y-4">
+                    <!-- Dynamic guide reviews render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GUIDE TAB 3: GUIDE PROFILE ==================== -->
+        <section id="tab-guide-profile" class="tab-pane hidden">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-md">
+                    <div class="flex items-start gap-6 pb-6 border-b border-slate-100">
+                        <img id="guide-profile-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" class="w-20 h-20 rounded-2xl object-cover ring-4 ring-orange-500/20 shadow-md">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-2xl font-bold font-serif-title text-slate-900" id="guide-profile-name">Guide Name</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">Verified</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1" id="guide-profile-email">guide@example.com</p>
+                            <div class="flex items-center gap-3 text-xs mt-3">
+                                <span class="text-slate-600 font-semibold" id="guide-profile-country">India</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-orange-600 font-bold" id="guide-profile-rate">$25.00 / hour</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="py-6 space-y-4 border-b border-slate-100 text-sm">
+                        <div>
+                            <span class="font-bold text-slate-800 block text-xs uppercase tracking-wider mb-1">About & Guiding Specialty</span>
+                            <p class="text-slate-600 leading-relaxed text-xs" id="guide-profile-bio">Certified historical guide.</p>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800 block text-xs uppercase tracking-wider mb-1.5">Languages You Speak</span>
+                            <div class="flex flex-wrap gap-1.5" id="guide-profile-languages">
+                                <!-- Languages -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex items-center justify-between">
+                        <div>
+                            <span class="font-bold text-slate-900 text-sm block">Tour Availability Status</span>
+                            <span class="text-xs text-slate-500 block">Let foreign tourists know if you are currently accepting booking requests.</span>
+                        </div>
+                        <button onclick="toggleGuideAvailability()" id="guide-avail-btn" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                            Accepting Tours (Online)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+            <div>
+                <div class="flex items-center gap-2 text-white font-bold text-base mb-3">
+                    <i data-lucide="compass" class="w-5 h-5 text-orange-500"></i>
+                    <span>Tourism Guide Planner</span>
+                </div>
+                <p class="leading-relaxed text-slate-400">
+                    Making historical tourism in India simple, informative, and accessible for international visitors through AI and local experts.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3 uppercase tracking-wider text-[11px]">Historical Destinations</h4>
+                <ul class="space-y-2">
+                    <li><span class="hover:text-white transition">Delhi (Red Fort, Qutub Minar, India Gate)</span></li>
+                    <li><span class="hover:text-white transition">Jaipur (Amer Fort, Hawa Mahal, City Palace)</span></li>
+                    <li><span class="hover:text-white transition">Agra (Taj Mahal, Mughal Architecture)</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3 uppercase tracking-wider text-[11px]">Platform Core</h4>
+                <ul class="space-y-2">
+                    <li><span class="hover:text-white transition">Digital Guidebooks & Audio Narration</span></li>
+                    <li><span class="hover:text-white transition">Multilingual Verified Guides</span></li>
+                    <li><span class="hover:text-white transition">Grounded AI Travel Chatbot</span></li>
+                    <li><span class="hover:text-white transition">Tourist Photo Sharing & Reviews</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3 uppercase tracking-wider text-[11px]">Database & System</h4>
+                <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span>Database:</span>
+                        <span class="text-emerald-400 font-bold">MongoDB Atlas</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Cluster:</span>
+                        <span class="text-slate-300 font-mono">TouristGuise</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Port:</span>
+                        <span class="text-slate-300 font-mono">7777</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-6 border-t border-slate-800/80 text-center text-slate-500">
+            &copy; 2026 Tourism Guide Planner. Academic & Community Tourism Engineering Project.
+        </div>
+    </footer>
+
+    <!-- ======================================================== -->
+    <!-- MODALS SECTION                                           -->
+    <!-- ======================================================== -->
+
+    <!-- 1. PLACE DETAILS / DIGITAL GUIDEBOOK MODAL -->
+    <div id="place-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="relative h-72 sm:h-80 w-full overflow-hidden rounded-t-3xl bg-slate-900">
+                <img id="modal-place-image" src="" alt="Place Banner" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                <button onclick="closePlaceModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition backdrop-blur">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="absolute bottom-6 left-6 right-6 text-white">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="modal-place-category" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-600 text-white shadow-sm">Monument</span>
+                        <span id="modal-place-city" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur">Delhi, India</span>
+                    </div>
+                    <h2 id="modal-place-title" class="text-3xl sm:text-4xl font-bold font-serif-title leading-tight">Monument Title</h2>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Audio Guide Player -->
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200/80 rounded-2xl p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-md">
+                                <i data-lucide="headphones" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                    Audio Guide Book
+                                    <span class="text-[10px] uppercase font-bold text-orange-700 bg-orange-200/70 px-2 py-0.5 rounded">Listen Live</span>
+                                </h4>
+                                <p class="text-xs text-slate-600 mt-0.5">Narrated historical walkthrough for on-site exploration.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button id="audio-play-btn" onclick="toggleAudioGuide()" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span id="audio-btn-label">Listen</span>
+                            </button>
+                            <button onclick="stopAudioGuide()" class="p-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl transition" title="Stop Audio">
+                                <i data-lucide="square" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="audio-status-box" class="hidden mt-3 pt-3 border-t border-orange-200/60 text-xs text-orange-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                        <span id="audio-status-text">Playing audio narration...</span>
+                    </div>
+                </div>
+
+                <!-- Sections -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold font-serif-title text-slate-900 flex items-center gap-2 mb-2">
+                                <i data-lucide="book-open" class="w-5 h-5 text-orange-600"></i>
+                                <span>Historical Background</span>
+                            </h3>
+                            <p id="modal-place-history" class="text-sm text-slate-700 leading-relaxed font-normal">History content</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold font-serif-title text-slate-900 flex items-center gap-2 mb-2">
+                                <i data-lucide="columns-3" class="w-5 h-5 text-orange-600"></i>
+                                <span>Architecture & Master Craftsmanship</span>
+                            </h3>
+                            <p id="modal-place-architecture" class="text-sm text-slate-700 leading-relaxed font-normal">Architecture content</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold font-serif-title text-slate-900 flex items-center gap-2 mb-2">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+                                <span>Interesting Facts & Secrets</span>
+                            </h3>
+                            <ul id="modal-place-facts" class="text-sm text-slate-700 space-y-1.5 list-disc list-inside"></ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-5 h-fit">
+                        <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Visitor Highlights</h4>
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <span class="font-semibold text-slate-800 block">Location</span>
+                                    <span id="modal-place-address" class="text-slate-500">Address info</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="clock" class="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <span class="font-semibold text-slate-800 block">Recommended Duration</span>
+                                    <span id="modal-place-duration" class="text-slate-500">90 minutes</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="calendar" class="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <span class="font-semibold text-slate-800 block">Established</span>
+                                    <span id="modal-place-year" class="text-slate-500">1648 CE</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-200">
+                            <button id="modal-book-guide-btn" onclick="openBookingFromModal()" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
+                                <i data-lucide="user-check" class="w-4 h-4"></i>
+                                <span>Hire Guide for this Monument</span>
+                            </button>
+                            <button onclick="askAIBoutCurrentPlace()" class="w-full mt-2 py-2.5 bg-white hover:bg-orange-50 text-orange-700 border border-orange-200 font-semibold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                                <span>Ask AI Question About This</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. BOOK A GUIDE MODAL (WITH GUIDE SELECTION & MONUMENT SELECTION) -->
+    <div id="booking-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeBookingModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="mb-5">
+                <span class="text-xs font-bold text-orange-600 uppercase tracking-wider">Book a Verified Tour</span>
+                <h3 class="text-2xl font-bold font-serif-title text-slate-900 mt-1">Hire a Local Guide</h3>
+                <p class="text-slate-500 text-xs mt-1">Select your preferred guide, monument, and desired tour date.</p>
+            </div>
+
+            <form onsubmit="handleBookingSubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                <!-- Select Guide Dropdown -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Select Guide</label>
+                    <select id="booking-guide-select" onchange="updateBookingGuideRate()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800 font-medium">
+                        <!-- Populated dynamically with all guides (Vikrant, Rajesh, etc.) -->
+                    </select>
+                </div>
+
+                <!-- Select Monument Dropdown -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Select Monument to Visit</label>
+                    <select id="booking-place-select" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Tour Date</label>
+                        <input type="date" id="booking-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Start Time</label>
+                        <select id="booking-time" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800">
+                            <option value="08:00 AM">08:00 AM (Early Morning)</option>
+                            <option value="09:30 AM" selected>09:30 AM</option>
+                            <option value="11:30 AM">11:30 AM</option>
+                            <option value="02:30 PM">02:30 PM (Afternoon)</option>
+                            <option value="04:00 PM">04:00 PM (Sunset)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Special Preferences / Language Notes</label>
+                    <textarea id="booking-message" rows="3" placeholder="e.g. We are 2 travelers interested in architectural photography and English explanation." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800"></textarea>
+                </div>
+
+                <div class="p-3.5 bg-orange-50 rounded-xl border border-orange-200 text-xs text-orange-900 flex items-center justify-between">
+                    <span>Estimated Guide Fee:</span>
+                    <span id="booking-price-preview" class="font-bold text-sm text-orange-700">$25.00 / hour</span>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl shadow transition">
+                    Send Tour Request to Guide
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. AUTH MODAL (LOGIN / SIGNUP) -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 1-Click Quick Login Section -->
+            <div class="mb-6 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-orange-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-orange-700 block mb-2 flex items-center gap-1">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i> MongoDB Compass Accounts (1-Click Login):
+                </span>
+                <div class="grid grid-cols-2 gap-2 text-xs mb-2.5">
+                    <button onclick="quickLoginDemo('vikrant')" class="p-2.5 bg-white hover:bg-orange-600 hover:text-white rounded-xl border border-orange-300 font-bold transition text-slate-900 text-center shadow-xs">
+                        👨‍🏫 Vikrant (Guide)
+                    </button>
+                    <button onclick="quickLoginDemo('tanish')" class="p-2.5 bg-white hover:bg-orange-600 hover:text-white rounded-xl border border-orange-200 font-semibold transition text-slate-800 text-center shadow-xs">
+                        👤 Tanish (Tourist)
+                    </button>
+                    <button onclick="quickLoginDemo('donald')" class="p-2.5 bg-white hover:bg-orange-600 hover:text-white rounded-xl border border-orange-200 font-semibold transition text-slate-800 text-center shadow-xs">
+                        👤 Donald (Tourist)
+                    </button>
+                    <button onclick="quickLoginDemo('mehak')" class="p-2.5 bg-white hover:bg-orange-600 hover:text-white rounded-xl border border-orange-200 font-semibold transition text-slate-800 text-center shadow-xs">
+                        👤 Mehak (Tourist)
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] pt-2 border-t border-orange-200/60">
+                    <button onclick="quickLoginDemo('guide')" class="p-1.5 bg-white/80 hover:bg-orange-600 hover:text-white rounded-lg font-medium text-slate-700 text-center border border-orange-100">
+                        👨‍🏫 Rajesh (Guide)
+                    </button>
+                    <button onclick="quickLoginDemo('admin')" class="p-1.5 bg-white/80 hover:bg-orange-600 hover:text-white rounded-lg font-medium text-slate-700 text-center border border-orange-100">
+                        🛡️ Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex border-b border-slate-200 mb-5">
+                <button id="auth-tab-login-btn" onclick="showAuthMode('login')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-orange-600 text-orange-600 transition">Sign In</button>
+                <button id="auth-tab-signup-btn" onclick="showAuthMode('signup')" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="vikrant@gmail.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 text-slate-800">
+                </div>
+                <button type="submit" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl shadow transition">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="space-y-3 text-xs sm:text-sm hidden">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">First Name</label>
+                        <input type="text" id="signup-fname" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Last Name</label>
+                        <input type="text" id="signup-lname" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Email</label>
+                    <input type="email" id="signup-email" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Password (min 6 chars)</label>
+                    <input type="password" id="signup-password" required minlength="6" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">I Am A:</label>
+                        <select id="signup-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold">
+                            <option value="tourist">Tourist (Visiting Monuments)</option>
+                            <option value="guide">Local Guide (Providing Tours)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Country</label>
+                        <input type="text" id="signup-country" placeholder="e.g. India, France" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl shadow transition">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. TOURIST REVIEW MODAL (TOURIST GIVES REVIEW TO GUIDE) -->
+    <div id="review-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeReviewModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="mb-5">
+                <span class="text-xs font-bold text-orange-600 uppercase tracking-wider">Leave Guide Feedback</span>
+                <h3 class="text-2xl font-bold font-serif-title text-slate-900 mt-1">Review Your Guide</h3>
+                <p id="review-modal-guide-name" class="text-slate-500 text-xs mt-1">How was your tour experience?</p>
+            </div>
+            <form onsubmit="handleReviewSubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="hidden" id="review-booking-id">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Your Rating</label>
+                    <select id="review-rating" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-amber-600 text-sm">
+                        <option value="5">⭐⭐⭐⭐⭐ 5 - Exceptional Experience</option>
+                        <option value="4">⭐⭐⭐⭐ 4 - Very Good</option>
+                        <option value="3">⭐⭐⭐ 3 - Good</option>
+                        <option value="2">⭐⭐ 2 - Fair</option>
+                        <option value="1">⭐ 1 - Poor</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Your Review & Comments</label>
+                    <textarea id="review-comment" required rows="4" placeholder="How did the guide enhance your historical understanding? Mention storytelling, language clarity, and punctuality..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl shadow transition">
+                    Publish Guide Review
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. SHARE TRAVEL STORY MODAL -->
+    <div id="story-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeShareStoryModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="mb-5">
+                <span class="text-xs font-bold text-orange-600 uppercase tracking-wider">Community Travel Gallery</span>
+                <h3 class="text-2xl font-bold font-serif-title text-slate-900 mt-1">Share Your Experience</h3>
+                <p class="text-slate-500 text-xs mt-1">Upload travel photos and tips for fellow international tourists.</p>
+            </div>
+
+            <form onsubmit="handleStorySubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Destination Name</label>
+                    <input type="text" id="story-place-name" required placeholder="e.g. Taj Mahal, Amer Fort" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Story Title</label>
+                    <input type="text" id="story-title" required placeholder="e.g. Sunrise view at the East Gate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Photo Image URL</label>
+                    <input type="url" id="story-image-url" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Your Travel Experience</label>
+                    <textarea id="story-caption" required rows="3" placeholder="Describe the atmosphere, architecture, or moments that inspired you..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800"></textarea>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Visitor Tip for Other Tourists</label>
+                    <input type="text" id="story-tip" placeholder="e.g. Bring a wide-angle lens, visit before 9:00 AM" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl shadow transition">
+                    Publish Story & Photo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                             -->
+    <!-- ======================================================== -->
+    <script>
+        // State variables
+        let currentUser = null;
+        let allPlaces = [];
+        let allGuides = [];
+        let currentModalPlace = null;
+        let activeCityFilter = 'all';
+        let currentUtterance = null;
+        let isAudioPlaying = false;
+        let guideBookingsCache = [];
+
+        // On document ready
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            await checkAuth();
+            await loadPlaces();
+            await loadGuides();
+            await loadStories();
+        });
+
+        // ==================== AUTH & ROLE-BASED VIEW ====================
+        async function checkAuth() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    renderAuthStatus(null);
+                    return;
+                }
+                const res = await fetch('/api/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const user = await res.json();
+                    currentUser = user;
+                    renderAuthStatus(user);
+                } else {
+                    localStorage.removeItem('token');
+                    renderAuthStatus(null);
+                }
+            } catch (e) {
+                renderAuthStatus(null);
+            }
+        }
+
+        function renderAuthStatus(user) {
+            const outBox = document.getElementById('auth-logged-out');
+            const inBox = document.getElementById('auth-logged-in');
+            const touristNav = document.getElementById('tourist-nav-group');
+            const guideNav = document.getElementById('guide-nav-group');
+
+            if (user) {
+                outBox.classList.add('hidden');
+                inBox.classList.remove('hidden');
+                document.getElementById('user-name').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('user-role').textContent = user.role.toUpperCase();
+                document.getElementById('user-avatar').src = user.profilePhoto || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80';
+
+                if (user.role === 'guide') {
+                    // GUIDE VIEW: Hide tourist navigation (Explore Places, Local Guides, Stories)
+                    touristNav.classList.add('hidden');
+                    guideNav.classList.remove('hidden');
+                    document.getElementById('banner-text').innerHTML = `👨‍🏫 Welcome, Guide <strong>${user.firstName}</strong> — Access your tour booking requests and tourist reviews below.`;
+                    switchTab('guide-requests');
+                    loadGuideRequests();
+                    loadGuideReviews();
+                    renderGuideProfile();
+                } else {
+                    // TOURIST VIEW
+                    touristNav.classList.remove('hidden');
+                    guideNav.classList.add('hidden');
+                    document.getElementById('banner-text').innerHTML = `✨ Welcome, <strong>${user.firstName}</strong> — Explore historical places, book local guides, and ask AI!`;
+                    switchTab('places');
+                }
+            } else {
+                outBox.classList.remove('hidden');
+                inBox.classList.add('hidden');
+                touristNav.classList.remove('hidden');
+                guideNav.classList.add('hidden');
+                currentUser = null;
+                document.getElementById('banner-text').innerHTML = `✨ Welcome to <strong>Tourism Guide Planner</strong> — Seamless heritage exploration & local guide booking.`;
+                switchTab('places');
+            }
+            lucide.createIcons();
+        }
+
+        function handleBrandClick(e) {
+            e.preventDefault();
+            if (currentUser && currentUser.role === 'guide') {
+                switchTab('guide-requests');
+            } else {
+                switchTab('places');
+            }
+        }
+
+        async function quickLoginDemo(role) {
+            let email = 'sarah.jenkins@example.com';
+            let pass = 'Tourist@123';
+
+            if (role === 'vikrant') {
+                email = 'vikrant@gmail.com';
+                pass = 'Vikrant@123';
+            } else if (role === 'tanish') {
+                email = 'tanish@gmail.com';
+                pass = 'Tanish@123';
+            } else if (role === 'donald') {
+                email = 'donald@gmail.com';
+                pass = 'Donald@123';
+            } else if (role === 'mehak') {
+                email = 'mehak@gmail.com';
+                pass = 'Mehak@123';
+            } else if (role === 'ayush') {
+                email = 'ayush@gmail.com';
+                pass = 'Ayush@123';
+            } else if (role === 'guide') {
+                email = 'rajesh.guide@tourismguide.com';
+                pass = 'Guide@123';
+            } else if (role === 'admin') {
+                email = 'admin@tourismguide.com';
+                pass = 'Admin@123';
+            }
+
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = pass;
+            showAuthMode('login');
+            await handleLogin(email, pass);
+        }
+
+        async function handleLogin(email, password) {
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ emailId: email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    currentUser = data.user;
+                    renderAuthStatus(data.user);
+                    closeAuthModal();
+                    if (data.user.role === 'guide') {
+                        alert(`Welcome Guide ${data.user.firstName}! Opening your Tour Requests Portal.`);
+                    } else {
+                        alert(`Welcome, ${data.user.firstName}! Signed in as ${data.user.role}.`);
+                    }
+                } else {
+                    alert('Login failed: ' + (data.error || 'Invalid credentials'));
+                }
+            } catch (e) {
+                alert('Connection error: ' + e.message);
+            }
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            await handleLogin(email, pass);
+        }
+
+        async function handleSignupSubmit(e) {
+            e.preventDefault();
+            const body = {
+                firstName: document.getElementById('signup-fname').value,
+                lastName: document.getElementById('signup-lname').value,
+                emailId: document.getElementById('signup-email').value,
+                password: document.getElementById('signup-password').value,
+                role: document.getElementById('signup-role').value,
+                country: document.getElementById('signup-country').value || 'International'
+            };
+            try {
+                const res = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    currentUser = data.user;
+                    renderAuthStatus(data.user);
+                    closeAuthModal();
+                    alert(`Account created successfully! Welcome, ${data.user.firstName}.`);
+                } else {
+                    alert('Signup error: ' + (data.error || 'Failed to create account'));
+                }
+            } catch (err) {
+                alert('Connection error: ' + err.message);
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch (e) {}
+            localStorage.removeItem('token');
+            currentUser = null;
+            renderAuthStatus(null);
+            alert('You have logged out.');
+        }
+
+        function openLoginModal() {
+            showAuthMode('login');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function openSignupModal() {
+            showAuthMode('signup');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function openDemoLoginModal() {
+            openLoginModal();
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+        function showAuthMode(mode) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const loginBtn = document.getElementById('auth-tab-login-btn');
+            const signupBtn = document.getElementById('auth-tab-signup-btn');
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                loginBtn.classList.add('border-orange-600', 'text-orange-600');
+                loginBtn.classList.remove('border-transparent', 'text-slate-400');
+                signupBtn.classList.remove('border-orange-600', 'text-orange-600');
+                signupBtn.classList.add('border-transparent', 'text-slate-400');
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupBtn.classList.add('border-orange-600', 'text-orange-600');
+                signupBtn.classList.remove('border-transparent', 'text-slate-400');
+                loginBtn.classList.remove('border-orange-600', 'text-orange-600');
+                loginBtn.classList.add('border-transparent', 'text-slate-400');
+            }
+        }
+
+        // ==================== TABS SWITCHING ====================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-orange-600', 'bg-orange-50', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium');
+            });
+
+            const activePane = document.getElementById(`tab-${tabId}`);
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activePane) activePane.classList.remove('hidden');
+            if (activeNav) {
+                activeNav.classList.add('text-orange-600', 'bg-orange-50', 'font-semibold');
+                activeNav.classList.remove('text-slate-600', 'font-medium');
+            }
+
+            if (tabId === 'bookings') {
+                loadBookings();
+            } else if (tabId === 'guide-requests') {
+                loadGuideRequests();
+            } else if (tabId === 'guide-reviews') {
+                loadGuideReviews();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // ==================== PLACES EXPLORER ====================
+        async function loadPlaces() {
+            try {
+                const res = await fetch('/api/places');
+                allPlaces = await res.json();
+                renderPlaces(allPlaces);
+                populatePlaceSelects(allPlaces);
+            } catch (e) {
+                console.error('Failed to load places:', e);
+            }
+        }
+
+        function renderPlaces(places) {
+            const grid = document.getElementById('places-grid');
+            document.getElementById('place-count').textContent = places.length;
+
+            if (places.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-500">
+                        <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
+                        <p class="font-semibold text-slate-700">No monuments found matching your search</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = places.map(p => `
+                <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+                    <div class="relative h-56 overflow-hidden bg-slate-900">
+                        <img src="${(p.images && p.images[0]) || 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80'}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/20"></div>
+                        <div class="absolute top-3 left-3 flex gap-1.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-600 text-white shadow">
+                                ${p.category || 'Monument'}
+                            </span>
+                        </div>
+                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
+                            <span class="flex items-center gap-1 font-medium bg-black/40 backdrop-blur px-2.5 py-1 rounded-full">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-400"></i> ${p.location ? p.location.city : 'India'}
+                            </span>
+                            <span class="flex items-center gap-1 font-medium bg-black/40 backdrop-blur px-2.5 py-1 rounded-full">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> ${p.avgVisitDurationMins || 90}m
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="text-xl font-bold font-serif-title text-slate-900 group-hover:text-orange-600 transition mb-2">${p.name}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-3 mb-5">${p.description}</p>
+                        
+                        <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <button onclick="openPlaceModal('${p._id}')" class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-orange-50 text-slate-800 hover:text-orange-600 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                <span>Guide Book</span>
+                            </button>
+                            <button onclick="openBookingForPlace('${p._id}')" class="py-2.5 px-3.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-semibold shadow transition flex items-center gap-1" title="Hire Guide">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                                <span>Hire Guide</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function handlePlaceSearch() {
+            const query = (document.getElementById('place-search-input').value || '').toLowerCase().trim();
+            const cat = document.getElementById('place-category-select').value;
+            applyPlaceFilters(query, cat, activeCityFilter);
+        }
+
+        function handlePlaceFilter() {
+            handlePlaceSearch();
+        }
+
+        function setCityFilter(city) {
+            activeCityFilter = city;
+            document.querySelectorAll('.city-chip').forEach(c => {
+                if (c.textContent.trim().toLowerCase() === city.toLowerCase() || (city === 'all' && c.textContent.trim() === 'All')) {
+                    c.classList.add('bg-white/30', 'active');
+                    c.classList.remove('bg-white/10');
+                } else {
+                    c.classList.remove('bg-white/30', 'active');
+                    c.classList.add('bg-white/10');
+                }
+            });
+            handlePlaceSearch();
+        }
+
+        function applyPlaceFilters(query, cat, city) {
+            let filtered = allPlaces;
+            if (city && city.toLowerCase() !== 'all') {
+                filtered = filtered.filter(p => (p.location && p.location.city || '').toLowerCase() === city.toLowerCase());
+            }
+            if (cat && cat.toLowerCase() !== 'all') {
+                filtered = filtered.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
+            }
+            if (query) {
+                filtered = filtered.filter(p => {
+                    const name = (p.name || '').toLowerCase();
+                    const desc = (p.description || '').toLowerCase();
+                    const pCity = (p.location && p.location.city || '').toLowerCase();
+                    return name.includes(query) || desc.includes(query) || pCity.includes(query);
+                });
+            }
+            renderPlaces(filtered);
+        }
+
+        // ==================== PLACE MODAL & AUDIO ====================
+        function openPlaceModal(placeId) {
+            const p = allPlaces.find(x => String(x._id) === String(placeId));
+            if (!p) return;
+            currentModalPlace = p;
+
+            document.getElementById('modal-place-image').src = (p.images && p.images[0]) || '';
+            document.getElementById('modal-place-title').textContent = p.name;
+            document.getElementById('modal-place-category').textContent = p.category || 'Monument';
+            document.getElementById('modal-place-city').textContent = `${p.location.city}, ${p.location.country || 'India'}`;
+            document.getElementById('modal-place-history').textContent = p.history || p.description;
+            document.getElementById('modal-place-architecture').textContent = p.architecture || 'Exquisite historical architecture.';
+            document.getElementById('modal-place-address').textContent = `${p.location.address}, ${p.location.city}`;
+            document.getElementById('modal-place-duration').textContent = `${p.avgVisitDurationMins || 90} Minutes`;
+            document.getElementById('modal-place-year').textContent = `${p.establishedYear || '17th Century'} CE`;
+
+            const factsUl = document.getElementById('modal-place-facts');
+            if (p.interestingFacts && p.interestingFacts.length) {
+                factsUl.innerHTML = p.interestingFacts.map(f => `<li>${f}</li>`).join('');
+            } else {
+                factsUl.innerHTML = `<li>Protected national heritage site.</li>`;
+            }
+
+            stopAudioGuide();
+            document.getElementById('place-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePlaceModal() {
+            stopAudioGuide();
+            document.getElementById('place-modal').classList.add('hidden');
+            currentModalPlace = null;
+        }
+
+        function toggleAudioGuide() {
+            if (!currentModalPlace) return;
+            if (isAudioPlaying) {
+                window.speechSynthesis.pause();
+                isAudioPlaying = false;
+                document.getElementById('audio-btn-label').textContent = 'Resume';
+                document.getElementById('audio-status-text').textContent = 'Audio paused.';
+                return;
+            }
+
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                isAudioPlaying = true;
+                document.getElementById('audio-btn-label').textContent = 'Pause';
+                document.getElementById('audio-status-text').textContent = 'Playing audio narrative...';
+                return;
+            }
+
+            const textToSpeak = currentModalPlace.audioGuideText || 
+                `Welcome to ${currentModalPlace.name}. ${currentModalPlace.description} Constructed around ${currentModalPlace.establishedYear || "the medieval era"}. Architectural features include ${currentModalPlace.architecture}. ${currentModalPlace.culturalImportance}`;
+
+            window.speechSynthesis.cancel();
+            currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+            currentUtterance.rate = 0.95;
+            currentUtterance.pitch = 1.0;
+
+            currentUtterance.onstart = () => {
+                isAudioPlaying = true;
+                document.getElementById('audio-status-box').classList.remove('hidden');
+                document.getElementById('audio-btn-label').textContent = 'Pause';
+                document.getElementById('audio-status-text').textContent = `Narrating ${currentModalPlace.name}...`;
+            };
+
+            currentUtterance.onend = () => {
+                isAudioPlaying = false;
+                document.getElementById('audio-status-box').classList.add('hidden');
+                document.getElementById('audio-btn-label').textContent = 'Listen';
+            };
+
+            window.speechSynthesis.speak(currentUtterance);
+        }
+
+        function stopAudioGuide() {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            isAudioPlaying = false;
+            const statusBox = document.getElementById('audio-status-box');
+            if (statusBox) statusBox.classList.add('hidden');
+            const btnLabel = document.getElementById('audio-btn-label');
+            if (btnLabel) btnLabel.textContent = 'Listen';
+        }
+
+        function askAIBoutCurrentPlace() {
+            if (!currentModalPlace) return;
+            const query = `Tell me about ${currentModalPlace.name} - who built it and why is it culturally significant?`;
+            closePlaceModal();
+            switchTab('chat');
+            document.getElementById('chat-input').value = query;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function openBookingFromModal() {
+            if (!currentModalPlace) return;
+            const pId = currentModalPlace._id;
+            closePlaceModal();
+            openBookingForPlace(pId);
+        }
+
+        // ==================== LOCAL GUIDES DIRECTORY ====================
+        async function loadGuides() {
+            try {
+                const res = await fetch('/api/guides');
+                allGuides = await res.json();
+                renderGuides(allGuides);
+                populateGuideSelects(allGuides);
+            } catch (e) {
+                console.error('Failed to load guides:', e);
+            }
+        }
+
+        function renderGuides(guides) {
+            const grid = document.getElementById('guides-grid');
+            if (!grid) return;
+            if (guides.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-500 font-medium">No guides match this language filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = guides.map(g => {
+                const profile = g.guideProfile || {};
+                const langs = g.languages || ['English'];
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start gap-4 mb-4">
+                                <img src="${g.profilePhoto || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-orange-500/20 shadow-sm">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900">${g.firstName} ${g.lastName}</h3>
+                                    <div class="flex items-center gap-1.5 text-xs text-amber-600 font-bold mt-0.5">
+                                        <i data-lucide="star" class="w-4 h-4 fill-amber-500 text-amber-500"></i>
+                                        <span>${profile.rating || '4.9'}</span>
+                                        <span class="text-slate-400 font-normal">(${profile.reviewCount || '0'} reviews)</span>
+                                    </div>
+                                    <span class="text-xs text-slate-500 block mt-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 inline text-emerald-600"></i> Certified Local Guide</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">${g.bio || 'Experienced historical guide in India.'}</p>
+                            
+                            <div class="mb-4">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Languages Spoken:</span>
+                                <div class="flex flex-wrap gap-1">
+                                    ${langs.map(l => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/60">${l}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block font-medium">Hourly Rate</span>
+                                <span class="text-base font-bold text-slate-900">$${profile.hourlyRate || 25}<span class="text-xs font-normal text-slate-500">/hr</span></span>
+                            </div>
+                            <button onclick="openBookingForGuide('${g._id}')" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                                <span>Book Tour</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function filterGuidesByLanguage(lang) {
+            document.querySelectorAll('.guide-lang-btn').forEach(btn => {
+                if (btn.textContent.trim().toLowerCase() === lang.toLowerCase()) {
+                    btn.classList.add('bg-orange-600', 'text-white');
+                    btn.classList.remove('bg-white', 'text-slate-700');
+                } else {
+                    btn.classList.remove('bg-orange-600', 'text-white');
+                    btn.classList.add('bg-white', 'text-slate-700');
+                }
+            });
+
+            if (lang.toLowerCase() === 'all') {
+                renderGuides(allGuides);
+            } else {
+                const filtered = allGuides.filter(g =>
+                    Array.isArray(g.languages) && g.languages.some(l => l.toLowerCase() === lang.toLowerCase())
+                );
+                renderGuides(filtered);
+            }
+        }
+
+        // ==================== BOOKING MODAL (WITH GUIDE DROPDOWN) ====================
+        function populatePlaceSelects(places) {
+            const select = document.getElementById('booking-place-select');
+            if (select) {
+                select.innerHTML = places.map(p => `<option value="${p._id}">${p.name} (${p.location ? p.location.city : 'India'})</option>`).join('');
+            }
+        }
+
+        function populateGuideSelects(guides) {
+            const select = document.getElementById('booking-guide-select');
+            if (!select) return;
+            select.innerHTML = guides.map(g => {
+                const rate = g.guideProfile?.hourlyRate || 25;
+                const langs = (g.languages || ['English']).join(', ');
+                return `<option value="${g._id}" data-rate="${rate}">👨‍🏫 ${g.firstName} ${g.lastName} (${langs}) — $${rate}/hr</option>`;
+            }).join('');
+            updateBookingGuideRate();
+        }
+
+        function updateBookingGuideRate() {
+            const select = document.getElementById('booking-guide-select');
+            if (!select) return;
+            const opt = select.options[select.selectedIndex];
+            const rate = opt ? opt.getAttribute('data-rate') || 25 : 25;
+            const preview = document.getElementById('booking-price-preview');
+            if (preview) {
+                preview.textContent = `$${rate}.00 / hour`;
+            }
+        }
+
+        function openBookingForGuide(guideId) {
+            if (!currentUser) {
+                alert('Please sign in first to book a local guide.');
+                openLoginModal();
+                return;
+            }
+            if (currentUser.role === 'guide') {
+                alert('You are currently signed in as a Guide. Only tourists can hire guides.');
+                return;
+            }
+
+            populateGuideSelects(allGuides);
+            const select = document.getElementById('booking-guide-select');
+            if (select && guideId) {
+                select.value = guideId;
+                updateBookingGuideRate();
+            }
+
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('booking-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function openBookingForPlace(placeId) {
+            if (!currentUser) {
+                alert('Please sign in first to book a local guide.');
+                openLoginModal();
+                return;
+            }
+            if (currentUser.role === 'guide') {
+                alert('You are currently signed in as a Guide. Only tourists can hire guides.');
+                return;
+            }
+
+            const placeSelect = document.getElementById('booking-place-select');
+            if (placeSelect && placeId) {
+                placeSelect.value = placeId;
+            }
+
+            populateGuideSelects(allGuides);
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('booking-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Session expired. Please sign in again.');
+                openLoginModal();
+                return;
+            }
+
+            const guideSelect = document.getElementById('booking-guide-select');
+            const selectedGuideId = guideSelect.value;
+            const selectedGuideName = guideSelect.options[guideSelect.selectedIndex]?.text || "Selected Guide";
+
+            const body = {
+                guideId: selectedGuideId,
+                historicalPlaceId: document.getElementById('booking-place-select').value,
+                bookingDate: document.getElementById('booking-date').value,
+                startTime: document.getElementById('booking-time').value,
+                endTime: '01:00 PM',
+                message: document.getElementById('booking-message').value
+            };
+
+            try {
+                const res = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(`🎉 Tour request successfully sent to ${selectedGuideName}! The guide will review and accept your tour.`);
+                    closeBookingModal();
+                    switchTab('bookings');
+                } else {
+                    alert('Booking failed: ' + (data.error || 'Server error'));
+                }
+            } catch (err) {
+                alert('Connection error: ' + err.message);
+            }
+        }
+
+        // ==================== TOURIST: MY BOOKINGS & REVIEW FLOW ====================
+        async function loadBookings() {
+            const token = localStorage.getItem('token');
+            const list = document.getElementById('bookings-list');
+            if (!token || !currentUser) {
+                list.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+                        <i data-lucide="lock" class="w-10 h-10 text-orange-500 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-slate-800">Authentication Required</h4>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Please log in to view and manage your tour bookings.</p>
+                        <button onclick="openLoginModal()" class="px-5 py-2.5 bg-orange-600 text-white rounded-xl text-xs font-semibold">Sign In Now</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/bookings', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const bookings = await res.json();
+                renderTouristBookings(bookings);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderTouristBookings(bookings) {
+            const list = document.getElementById('bookings-list');
+            if (!bookings || bookings.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center">
+                        <i data-lucide="calendar-x" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-slate-800">No Tour Bookings Yet</h4>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Browse historical places and hire a certified guide to plan your journey!</p>
+                        <button onclick="switchTab('places')" class="px-5 py-2 bg-orange-600 text-white rounded-xl text-xs font-semibold">Explore Monuments</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = bookings.map(b => {
+                const guide = b.guide;
+                const placeName = b.historicalPlace ? b.historicalPlace.name : 'Historical Site';
+
+                let statusBadge = '';
+                if (b.status === 'accepted') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Confirmed by Guide</span>';
+                else if (b.status === 'pending') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Waiting for Guide Confirmation</span>';
+                else if (b.status === 'completed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Tour Completed</span>';
+                else if (b.status === 'rejected') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">Declined by Guide</span>';
+                else statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${b.status}</span>`;
+
+                const canReview = b.status === 'completed' || b.status === 'accepted';
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <img src="${guide?.profilePhoto || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'}" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-orange-500/20 flex-shrink-0">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-base">${placeName}</h4>
+                                    ${statusBadge}
+                                </div>
+                                <div class="text-xs text-slate-600 space-y-0.5">
+                                    <p><strong class="text-slate-800">Assigned Guide:</strong> ${guide ? `${guide.firstName} ${guide.lastName}` : 'Local Guide'} (${guide?.languages?.join(', ') || 'English'})</p>
+                                    <p><strong class="text-slate-800">Date & Time:</strong> ${new Date(b.bookingDate).toLocaleDateString()} at ${b.startTime || '09:30 AM'}</p>
+                                    ${b.message ? `<p class="italic text-slate-500 mt-1">"${b.message}"</p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end md:self-center">
+                            ${canReview ? `
+                                <button onclick="openReviewModal('${b._id}', '${guide ? guide.firstName : 'Guide'}')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                                    <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                                    <span>Write Review</span>
+                                </button>
+                            ` : ''}
+
+                            ${b.status === 'pending' ? `
+                                <button onclick="updateTouristBookingStatus('${b._id}', 'cancelled')" class="px-3.5 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-xs font-semibold rounded-xl transition">
+                                    Cancel
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function updateTouristBookingStatus(bookingId, status) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                if (res.ok) {
+                    alert(`Booking status updated to '${status}'.`);
+                    loadBookings();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to update booking status');
+                }
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function openReviewModal(bookingId, guideName) {
+            document.getElementById('review-booking-id').value = bookingId;
+            document.getElementById('review-modal-guide-name').textContent = `Review your experience with ${guideName}`;
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+        function closeReviewModal() {
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+        async function handleReviewSubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const body = {
+                bookingId: document.getElementById('review-booking-id').value,
+                rating: parseInt(document.getElementById('review-rating').value, 10),
+                comment: document.getElementById('review-comment').value
+            };
+            try {
+                const res = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert('🎉 Thank you! Your review and star rating has been published for the guide.');
+                    closeReviewModal();
+                    loadBookings();
+                    loadGuides();
+                } else {
+                    alert(data.error || 'Review submission failed');
+                }
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // ==================== GUIDE PORTAL: REQUESTS & ACTIONS ====================
+        async function loadGuideRequests() {
+            const token = localStorage.getItem('token');
+            if (!token || !currentUser) return;
+
+            document.getElementById('guide-welcome-title').textContent = `Welcome, Guide ${currentUser.firstName}!`;
+
+            try {
+                const res = await fetch('/api/bookings', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const bookings = await res.json();
+                guideBookingsCache = bookings || [];
+                renderGuideRequests(guideBookingsCache);
+
+                // Update Stats
+                const pendingCount = guideBookingsCache.filter(b => b.status === 'pending').length;
+                const confirmedCount = guideBookingsCache.filter(b => b.status === 'accepted').length;
+                const completedCount = guideBookingsCache.filter(b => b.status === 'completed').length;
+
+                document.getElementById('stat-pending').textContent = pendingCount;
+                document.getElementById('stat-confirmed').textContent = confirmedCount;
+                document.getElementById('stat-completed').textContent = completedCount;
+
+                const badge = document.getElementById('nav-pending-count');
+                if (pendingCount > 0) {
+                    badge.textContent = pendingCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            } catch (e) {
+                console.error("Error loading guide bookings:", e);
+            }
+        }
+
+        function filterGuideRequests(status) {
+            document.querySelectorAll('.guide-filter-btn').forEach(b => {
+                b.classList.remove('bg-orange-600', 'text-white');
+                b.classList.add('bg-white', 'text-slate-600');
+            });
+            event.target.classList.remove('bg-white', 'text-slate-600');
+            event.target.classList.add('bg-orange-600', 'text-white');
+
+            if (status === 'all') {
+                renderGuideRequests(guideBookingsCache);
+            } else {
+                const filtered = guideBookingsCache.filter(b => b.status === status);
+                renderGuideRequests(filtered);
+            }
+        }
+
+        function renderGuideRequests(bookings) {
+            const list = document.getElementById('guide-requests-list');
+            if (!bookings || bookings.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-slate-800 text-base">No Tour Requests Found</h4>
+                        <p class="text-xs text-slate-500 mt-1">When foreign tourists book you for monument visits, their requests will appear here immediately.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = bookings.map(b => {
+                const tourist = b.tourist;
+                const place = b.historicalPlace;
+
+                let statusBadge = '';
+                if (b.status === 'pending') statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">Action Required: Pending Request</span>';
+                else if (b.status === 'accepted') statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Confirmed Tour</span>';
+                else if (b.status === 'completed') statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Tour Completed</span>';
+                else if (b.status === 'rejected') statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">Declined</span>';
+                else statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${b.status}</span>`;
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border ${b.status === 'pending' ? 'border-orange-300 ring-2 ring-orange-500/10' : 'border-slate-200'} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div class="flex items-start gap-4">
+                            <img src="${tourist?.profilePhoto || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80'}" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-orange-500/20 shadow-sm flex-shrink-0">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-base">${place?.name || 'Monument Tour'}</h4>
+                                    ${statusBadge}
+                                </div>
+                                <div class="text-xs text-slate-600 space-y-1">
+                                    <p><strong class="text-slate-900">Tourist:</strong> ${tourist ? `${tourist.firstName} ${tourist.lastName}` : 'Tourist'} • <span class="text-orange-700 font-semibold">${tourist?.country || 'International Visitor'}</span> (${tourist?.emailId || ''})</p>
+                                    <p><strong class="text-slate-900">Tour Date:</strong> ${new Date(b.bookingDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at ${b.startTime || '09:30 AM'}</p>
+                                    <p class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-2">
+                                        <i data-lucide="message-square" class="w-3.5 h-3.5 inline text-orange-500 mr-1"></i>
+                                        "${b.message || 'Tour request from platform'}"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guide Action Buttons -->
+                        <div class="flex items-center gap-2.5 self-end md:self-center flex-shrink-0">
+                            ${b.status === 'pending' ? `
+                                <button onclick="handleGuideStatusAction('${b._id}', 'accepted')" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                                    <i data-lucide="check" class="w-4 h-4"></i> Accept Tour
+                                </button>
+                                <button onclick="handleGuideStatusAction('${b._id}', 'rejected')" class="px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl transition">
+                                    Decline
+                                </button>
+                            ` : ''}
+
+                            ${b.status === 'accepted' ? `
+                                <button onclick="handleGuideStatusAction('${b._id}', 'completed')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Mark Completed
+                                </button>
+                            ` : ''}
+
+                            ${b.status === 'completed' ? `
+                                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                                    ✓ Tour Completed & Open for Review
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function handleGuideStatusAction(bookingId, status) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(`Tour booking status updated to '${status}' successfully!`);
+                    await loadGuideRequests();
+                } else {
+                    alert(data.error || 'Failed to update booking');
+                }
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // ==================== GUIDE PORTAL: MY REVIEWS ====================
+        async function loadGuideReviews() {
+            const token = localStorage.getItem('token');
+            if (!token || !currentUser) return;
+
+            try {
+                const res = await fetch('/api/reviews/my', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const reviews = await res.json();
+                renderGuideReviewsList(reviews || []);
+            } catch (e) {
+                console.error("Error loading guide reviews:", e);
+            }
+        }
+
+        function renderGuideReviewsList(reviews) {
+            const list = document.getElementById('guide-reviews-list');
+            document.getElementById('reviews-total-count').textContent = reviews.length;
+
+            if (reviews.length === 0) {
+                document.getElementById('reviews-avg-rating').textContent = '5.0';
+                document.getElementById('stat-rating').textContent = '5.0';
+                list.innerHTML = `
+                    <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center">
+                        <i data-lucide="star-off" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-slate-800">No Reviews Received Yet</h4>
+                        <p class="text-xs text-slate-500 mt-1">Once tourists complete tours with you, their feedback and ratings will appear here!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const avg = Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
+            document.getElementById('reviews-avg-rating').textContent = avg;
+            document.getElementById('stat-rating').textContent = avg;
+
+            list.innerHTML = reviews.map(r => {
+                const tourist = r.tourist;
+                const starsHtml = '⭐'.repeat(r.rating);
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <img src="${tourist?.profilePhoto || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80'}" class="w-11 h-11 rounded-full object-cover ring-2 ring-orange-500/20">
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm">${tourist ? `${tourist.firstName} ${tourist.lastName}` : 'Tourist'}</h4>
+                                    <span class="text-xs text-slate-400 font-medium">${tourist?.country || 'International Traveler'} • ${new Date(r.createdAt).toLocaleDateString()}</span>
+                                </div>
+                            </div>
+                            <div class="text-base text-amber-500 font-bold">${starsHtml} (${r.rating}/5)</div>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                            "${r.comment}"
+                        </p>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== GUIDE PORTAL: PROFILE VIEW ====================
+        function renderGuideProfile() {
+            if (!currentUser || currentUser.role !== 'guide') return;
+            document.getElementById('guide-profile-name').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            document.getElementById('guide-profile-email').textContent = currentUser.emailId;
+            document.getElementById('guide-profile-country').textContent = currentUser.country || 'India';
+            document.getElementById('guide-profile-rate').textContent = `$${currentUser.guideProfile?.hourlyRate || 25}.00 / hour`;
+            document.getElementById('guide-profile-bio').textContent = currentUser.bio || 'Professional licensed tourist guide.';
+            document.getElementById('guide-profile-avatar').src = currentUser.profilePhoto || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80';
+
+            const langs = currentUser.languages || ['English', 'Hindi'];
+            document.getElementById('guide-profile-languages').innerHTML = langs.map(l =>
+                `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">${l}</span>`
+            ).join('');
+        }
+
+        function toggleGuideAvailability() {
+            const btn = document.getElementById('guide-avail-btn');
+            if (btn.textContent.includes('Online')) {
+                btn.textContent = 'Status: Offline / Busy';
+                btn.className = 'px-4 py-2 bg-slate-600 text-white rounded-xl text-xs font-bold shadow-sm transition';
+                alert('Your availability is now set to Offline.');
+            } else {
+                btn.textContent = 'Accepting Tours (Online)';
+                btn.className = 'px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-sm transition';
+                alert('Your availability is now set to Online!');
+            }
+        }
+
+        // ==================== AI CHATBOT ====================
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = (input.value || '').trim();
+            if (!message) return;
+
+            appendChatMessage('user', message);
+            input.value = '';
+
+            const typingId = 'typing-' + Date.now();
+            appendTypingIndicator(typingId);
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                removeTypingIndicator(typingId);
+
+                if (res.ok && data.success) {
+                    appendChatMessage('assistant', data.answer, data);
+                } else {
+                    appendChatMessage('assistant', data.message || "I apologize, but I could not process your query right now.");
+                }
+            } catch (err) {
+                removeTypingIndicator(typingId);
+                appendChatMessage('assistant', "Network connection error while connecting to Tourism AI Service.");
+            }
+        }
+
+        function sendPresetPrompt(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function clearChat() {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = '';
+            appendChatMessage('assistant', "Chat cleared. Ask me any factual or trip planning questions!");
+        }
+
+        function appendChatMessage(sender, text, meta = null) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = sender === 'user' ? 'flex items-start gap-3 justify-end' : 'flex items-start gap-3';
+
+            let formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+
+            if (sender === 'user') {
+                div.innerHTML = `
+                    <div class="bg-orange-600 text-white p-3.5 rounded-2xl rounded-tr-sm shadow-sm max-w-xl text-sm leading-relaxed">
+                        ${formattedText}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex-shrink-0 flex items-center justify-center text-xs font-bold mt-1">
+                        You
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-orange-600 text-white flex-shrink-0 flex items-center justify-center shadow mt-1">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-sm shadow-sm border border-slate-200 max-w-2xl text-sm leading-relaxed text-slate-800">
+                        <div>${formattedText}</div>
+                    </div>
+                `;
+            }
+
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendTypingIndicator(id) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-3';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-orange-600 text-white flex-shrink-0 flex items-center justify-center shadow mt-1">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl rounded-tl-sm border border-slate-200 text-xs text-slate-400 flex items-center gap-1.5 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce"></span>
+                    <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay: 0.2s"></span>
+                    <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay: 0.4s"></span>
+                    <span class="ml-1 text-slate-500 font-medium">Assistant thinking...</span>
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ==================== STORIES & TRAVEL GALLERY ====================
+        async function loadStories() {
+            try {
+                const res = await fetch('/api/stories');
+                const stories = await res.json();
+                renderStories(stories);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderStories(stories) {
+            const grid = document.getElementById('stories-grid');
+            if (!grid) return;
+            if (!stories || stories.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-500">No travel photos shared yet. Be the first!</div>`;
+                return;
+            }
+
+            grid.innerHTML = stories.map(s => `
+                <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="h-64 overflow-hidden bg-slate-900 relative">
+                        <img src="${s.imageUrl}" alt="${s.title}" class="w-full h-full object-cover">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/50 text-white backdrop-blur">
+                                <i data-lucide="map-pin" class="w-3 h-3 inline text-orange-400"></i> ${s.placeName}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h4 class="font-bold text-slate-900 text-lg mb-2">${s.title}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-grow">${s.caption}</p>
+
+                        ${s.travelTip ? `
+                            <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-xs text-amber-900 mb-4 flex items-start gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                                <span><strong>Traveler Tip:</strong> ${s.travelTip}</span>
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <div class="flex items-center gap-2">
+                                <img src="${s.tourist && s.tourist.profilePhoto || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80'}" class="w-6 h-6 rounded-full object-cover">
+                                <span>${s.tourist ? `${s.tourist.firstName} (${s.tourist.country || 'Tourist'})` : 'Traveler'}</span>
+                            </div>
+                            <span class="text-xs text-orange-600 font-semibold">${s.likes || 0} Likes</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openShareStoryModal() {
+            if (!currentUser) {
+                alert('Please log in first to share your travel photos and stories.');
+                openLoginModal();
+                return;
+            }
+            document.getElementById('story-modal').classList.remove('hidden');
+        }
+        function closeShareStoryModal() {
+            document.getElementById('story-modal').classList.add('hidden');
+        }
+        async function handleStorySubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const body = {
+                placeName: document.getElementById('story-place-name').value,
+                title: document.getElementById('story-title').value,
+                imageUrl: document.getElementById('story-image-url').value,
+                caption: document.getElementById('story-caption').value,
+                travelTip: document.getElementById('story-tip').value
+            };
+            try {
+                const res = await fetch('/api/stories', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    alert('Your travel story has been published to the community gallery!');
+                    closeShareStoryModal();
+                    loadStories();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to post story');
+                }
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+    </script>
+</body>
+</html>

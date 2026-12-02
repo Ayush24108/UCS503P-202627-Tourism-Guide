@@ -48,7 +48,29 @@ const historicalPlaceSchema = new mongoose.Schema(
                 type: String,
                 required: true,
                 trim: true
+            },
+
+            lat: {
+                type: Number
+            },
+
+            lng: {
+                type: Number
             }
+        },
+
+        avgVisitDurationMins: {
+            type: Number,
+            default: 90
+        },
+
+        area: {
+            type: String,
+            trim: true
+        },
+
+        audioGuideText: {
+            type: String
         },
 
         images: {

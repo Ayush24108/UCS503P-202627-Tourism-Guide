@@ -717,39 +717,37 @@ All completed features are reviewed and merged into the `main` branch.
 
 # 🚀 Getting Started
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/Tourism-Guide-Planner.git
-```
-
-### 2. Enter the project
-
-```bash
-cd Tourism-Guide-Planner
-```
-
-### 3. Install dependencies
-
+### 1. Install dependencies
 ```bash
 npm install
+cd backend && npm install
+cd ../Ai-Chatbot && npm install
+cd ..
 ```
 
-### 4. Configure environment variables
-
-Create a `.env` file:
-
-```env
-DATABASE_URL=
-GOOGLE_MAPS_API_KEY=
-OPENAI_API_KEY=
-```
-
-### 5. Start the development server
-
+### 2. Configure environment variables (Optional)
+Copy `.env.example` to `.env`:
 ```bash
-npm run dev
+cp .env.example .env
 ```
+> **Zero-Config Note:** If no MongoDB connection string or Groq API key is supplied, the project automatically runs in self-contained embedded database mode with full historical monuments, verified guides, and smart offline grounded AI answers!
+
+### 3. Run the integrated project
+```bash
+npm start
+```
+Open **[http://localhost:7777](http://localhost:7777)** in your web browser.
+
+### 4. Run automated tests
+```bash
+npm test
+```
+
+### 5. Quick 1-Click Demo Evaluation Accounts
+The web interface features 1-click login buttons for instant testing:
+* **Tourist:** `sarah.jenkins@example.com` / `Tourist@123`
+* **Local Guide:** `rajesh.guide@tourismguide.com` / `Guide@123`
+* **Admin:** `admin@tourismguide.com` / `Admin@123`
 
 ---
 

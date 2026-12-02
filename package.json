@@ -1,0 +1,21 @@
+{
+  "name": "tourism-guide-planner",
+  "version": "2.0.0",
+  "description": "Integrated AI-powered tourism platform for exploring historical places and connecting with local guides.",
+  "scripts": {
+    "start": "node backend/src/app.js",
+    "dev": "node backend/src/app.js",
+    "test": "node backend/src/testIntegration.js",
+    "test:chatbot": "cd Ai-Chatbot && node src/test.js travel",
+    "seed": "node -e \"require('./backend/src/config/database')().then(() => { console.log('Database ready'); process.exit(0); })\""
+  },
+  "keywords": [
+    "tourism",
+    "india-travel",
+    "ai-chatbot",
+    "guide-booking",
+    "historical-places"
+  ],
+  "author": "Tourism Guide Team (Tanish Bansal, Ayush Jindal, Mehak Garg)",
+  "license": "ISC"
+}
