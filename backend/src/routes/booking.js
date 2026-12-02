@@ -1,7 +1,7 @@
 const express = require("express");
 
 const Booking = require("../Models/booking");
-const User = require("../models/user");
+const User = require("../Models/user");
 const HistoricalPlace = require("../Models/historicalPlaces");
 
 const { userAuth } = require("../middleware/auth");
